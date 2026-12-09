@@ -1,0 +1,48 @@
+﻿# Python virtual environments
+.venv/
+.venv-*/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Experimental candidate files and backups
+*_candidate*
+*_before_*
+*_backup*
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Dataset
+dataset/
+
+# Diagnostic output
+project_structure.txt
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local ML diagnostic and evaluation scripts
+backend/ml/check_*.py
+backend/ml/compare_*.py
+backend/ml/dataset_diagnostic.py
+backend/ml/diagnose_*.py
+backend/ml/evaluate_*.py
+backend/ml/inspect_*.py
+backend/ml/test_known_urls.py

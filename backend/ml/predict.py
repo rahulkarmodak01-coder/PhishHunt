@@ -3,7 +3,7 @@ from urllib.parse import urlparse
 import ipaddress
 import math
 import re
-
+import tldextract
 
 # ============================================================
 # PHISHHUNT ML PREDICTION FEATURE EXTRACTOR
@@ -42,6 +42,9 @@ FEATURE_NAMES = [
     "hostname_has_digit",
     "hostname_has_hyphen",
     "hostname_has_underscore",
+    "is_shared_hosting",
+    "brand_in_subdomain",
+    "brand_in_registered_domain",
 ]
 
 
@@ -102,6 +105,93 @@ SUSPICIOUS_TLDS = [
     ".mov",
 ]
 
+SHARED_HOSTING_PLATFORMS = [
+    "web.app",
+    "firebaseapp.com",
+    "netlify.app",
+    "vercel.app",
+    "github.io",
+    "pages.dev",
+    "weeblysite.com",
+    "wixsite.com",
+    "wordpress.com",
+    "blogspot.com",
+    "herokuapp.com",
+    "azurewebsites.net",
+]
+
+DOMAIN_EXTRACTOR = tldextract.TLDExtract(
+    include_psl_private_domains=True,
+    suffix_list_urls=()
+)
+
+
+IMPERSONATION_BRANDS = [
+    brand
+    for brand in BRAND_NAMES
+    if brand != "bank"
+]
+
+
+def analyze_domain_features(hostname):
+
+    hostname = hostname.lower().strip(".")
+
+    extracted = DOMAIN_EXTRACTOR(hostname)
+
+    registered_domain = (
+        extracted.top_domain_under_public_suffix
+    )
+
+    # --------------------------------------------------------
+    # Shared hosting detection
+    # --------------------------------------------------------
+
+    is_shared_hosting = int(
+        any(
+            hostname == platform
+            or hostname.endswith("." + platform)
+            for platform in SHARED_HOSTING_PLATFORMS
+        )
+    )
+
+    # --------------------------------------------------------
+    # Brand appearing in a subdomain
+    # --------------------------------------------------------
+
+    subdomain_labels = re.split(
+        r"[^a-z0-9]+",
+        extracted.subdomain.lower()
+    )
+
+    brand_in_subdomain = int(
+        any(
+            brand in subdomain_labels
+            for brand in IMPERSONATION_BRANDS
+        )
+    )
+
+    # --------------------------------------------------------
+    # Brand appearing in the registered domain
+    # --------------------------------------------------------
+
+    registered_domain_labels = re.split(
+        r"[^a-z0-9]+",
+        extracted.domain.lower()
+    )
+
+    brand_in_registered_domain = int(
+        any(
+            brand in registered_domain_labels
+            for brand in IMPERSONATION_BRANDS
+        )
+    )
+
+    return {
+        "is_shared_hosting": is_shared_hosting,
+        "brand_in_subdomain": brand_in_subdomain,
+        "brand_in_registered_domain": brand_in_registered_domain,
+    }
 
 def is_ip_address(hostname):
     """
@@ -167,6 +257,10 @@ def extract_features(url):
 
     hostname = parsed.hostname or ""
     hostname_lower = hostname.lower()
+
+    domain_features = analyze_domain_features(
+    hostname_lower
+)
 
     path = parsed.path or ""
     query = parsed.query or ""
@@ -513,6 +607,15 @@ def extract_features(url):
 
         "hostname_has_underscore":
             hostname_has_underscore,
+
+        "is_shared_hosting":
+            domain_features["is_shared_hosting"],
+
+        "brand_in_subdomain":
+            domain_features["brand_in_subdomain"],
+
+        "brand_in_registered_domain":
+            domain_features["brand_in_registered_domain"],
     }
 
     return features

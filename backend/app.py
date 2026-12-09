@@ -261,55 +261,24 @@ def analyze_url():
         )
 
 
-        # =================================================
+                # =================================================
         # FINAL DECISION ENGINE
         # =================================================
 
-        # Priority:
-        #
-        # 1. HIGH RISK  -> PHISHING
-        # 2. LEGITIMATE trusted result -> LEGITIMATE
-        # 3. SUSPICIOUS -> use ML + risk score
-        # 4. LOW RISK -> do not allow uncertain ML
-        #                   prediction to override a
-        #                   very low security risk.
-        #
-        # This prevents cases such as:
-        #
-        # Google
-        # ML Prediction: PHISHING
-        # Risk Score: 10
-        # Security Decision: LOW RISK
-        #
-        # from being displayed as PHISHING.
-
-
-        # -------------------------------------------------
-        # LEGITIMATE
-        # -------------------------------------------------
-
+        # 1. Trusted and clean domain
         if security_decision == "LEGITIMATE":
 
             final_result = "LEGITIMATE"
 
 
-        # -------------------------------------------------
-        # HIGH RISK
-        # -------------------------------------------------
-
+        # 2. High security risk
         elif security_decision == "HIGH RISK":
 
             final_result = "PHISHING"
 
 
-        # -------------------------------------------------
-        # SUSPICIOUS
-        # -------------------------------------------------
-
+        # 3. Suspicious URL
         elif security_decision == "SUSPICIOUS":
-
-            # If ML predicts phishing OR risk is 40+
-            # classify as phishing.
 
             if prediction == 1 or risk_score >= 40:
 
@@ -320,32 +289,22 @@ def analyze_url():
                 final_result = "SUSPICIOUS"
 
 
-        # -------------------------------------------------
-        # LOW RISK
-        # -------------------------------------------------
-
+        # 4. Low security risk
         elif security_decision == "LOW RISK":
 
-            # Very low risk should not be classified as
-            # phishing only because the ML model is
-            # uncertain.
+            if prediction == 1:
 
-            if risk_score < 20:
-
-                final_result = "LEGITIMATE"
+                final_result = "SUSPICIOUS"
 
             else:
 
-                final_result = ml_result
+                final_result = "LEGITIMATE"
 
 
-        # -------------------------------------------------
-        # UNKNOWN SECURITY DECISION
-        # -------------------------------------------------
-
+        # 5. Unknown security decision
         else:
 
-            final_result = ml_result
+            final_result = "SUSPICIOUS"
 
 
         # =================================================

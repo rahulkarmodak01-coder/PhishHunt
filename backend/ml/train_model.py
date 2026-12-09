@@ -5,9 +5,11 @@ import math
 import pandas as pd
 import numpy as np
 import joblib
+import tldextract
 
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import GroupShuffleSplit
+from urllib.parse import urlparse
 from sklearn.metrics import (
     accuracy_score,
     classification_report,
@@ -23,15 +25,12 @@ from sklearn.metrics import (
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 DATASET_PATH = (
-    BASE_DIR.parent
+    BASE_DIR
     / "dataset"
     / "urls_large.csv"
 )
 
-MODEL_PATH = (
-    Path(__file__).resolve().parent
-    / "phishhunt_model.pkl"
-)
+MODEL_PATH = Path(__file__).resolve().parent / "phishhunt_model_candidate.pkl"
 
 
 # ============================================================
@@ -70,6 +69,9 @@ FEATURE_NAMES = [
     "hostname_has_digit",
     "hostname_has_hyphen",
     "hostname_has_underscore",
+    "is_shared_hosting",
+    "brand_in_subdomain",
+    "brand_in_registered_domain",
 ]
 
 
@@ -130,6 +132,93 @@ SUSPICIOUS_TLDS = [
     ".mov",
 ]
 
+SHARED_HOSTING_PLATFORMS = [
+    "web.app",
+    "firebaseapp.com",
+    "netlify.app",
+    "vercel.app",
+    "github.io",
+    "pages.dev",
+    "weeblysite.com",
+    "wixsite.com",
+    "wordpress.com",
+    "blogspot.com",
+    "herokuapp.com",
+    "azurewebsites.net",
+]
+
+DOMAIN_EXTRACTOR = tldextract.TLDExtract(
+    include_psl_private_domains=True,
+    suffix_list_urls=()
+)
+
+
+IMPERSONATION_BRANDS = [
+    brand
+    for brand in BRAND_NAMES
+    if brand != "bank"
+]
+
+
+def analyze_domain_features(hostname):
+
+    hostname = hostname.lower().strip(".")
+
+    extracted = DOMAIN_EXTRACTOR(hostname)
+
+    registered_domain = (
+        extracted.top_domain_under_public_suffix
+    )
+
+    # --------------------------------------------------------
+    # Shared hosting detection
+    # --------------------------------------------------------
+
+    is_shared_hosting = int(
+        any(
+            hostname == platform
+            or hostname.endswith("." + platform)
+            for platform in SHARED_HOSTING_PLATFORMS
+        )
+    )
+
+    # --------------------------------------------------------
+    # Brand appearing in a subdomain
+    # --------------------------------------------------------
+
+    subdomain_labels = re.split(
+        r"[^a-z0-9]+",
+        extracted.subdomain.lower()
+    )
+
+    brand_in_subdomain = int(
+        any(
+            brand in subdomain_labels
+            for brand in IMPERSONATION_BRANDS
+        )
+    )
+
+    # --------------------------------------------------------
+    # Brand appearing in the registered domain
+    # --------------------------------------------------------
+
+    registered_domain_labels = re.split(
+        r"[^a-z0-9]+",
+        extracted.domain.lower()
+    )
+
+    brand_in_registered_domain = int(
+        any(
+            brand in registered_domain_labels
+            for brand in IMPERSONATION_BRANDS
+        )
+    )
+
+    return {
+        "is_shared_hosting": is_shared_hosting,
+        "brand_in_subdomain": brand_in_subdomain,
+        "brand_in_registered_domain": brand_in_registered_domain,
+    }
 
 def is_ip_address(hostname):
 
@@ -198,6 +287,10 @@ def extract_features(url):
     hostname = parsed.hostname or ""
 
     hostname_lower = hostname.lower()
+
+    domain_features = analyze_domain_features(
+    hostname_lower
+)
 
     path = parsed.path or ""
 
@@ -474,7 +567,7 @@ def extract_features(url):
     # --------------------------------------------------------
     # FEATURES
     #
-    # 31 TOTAL
+    # 34 TOTAL
     #
     # Removed:
     # uses_https
@@ -575,6 +668,15 @@ def extract_features(url):
 
         "hostname_has_underscore":
             hostname_has_underscore,
+
+        "is_shared_hosting":
+            domain_features["is_shared_hosting"],
+
+        "brand_in_subdomain":
+            domain_features["brand_in_subdomain"],
+
+        "brand_in_registered_domain":
+            domain_features["brand_in_registered_domain"],
     }
 
     return features
@@ -585,7 +687,7 @@ def extract_features(url):
 # ============================================================
 
 print("=" * 60)
-print("       PHISHHUNT MODEL TRAINING - 31 FEATURES")
+print("       PHISHHUNT MODEL TRAINING - 34 FEATURES")
 print("=" * 60)
 
 
@@ -597,6 +699,16 @@ print()
 print("Loading large dataset...")
 
 data = pd.read_csv(DATASET_PATH)
+# Remove exact duplicate URLs
+data = data.drop_duplicates(
+    subset=["url"],
+    keep="first"
+).reset_index(drop=True)
+
+print(
+    "Dataset rows after removing duplicates:",
+    len(data)
+)
 
 print("Dataset loaded successfully!")
 
@@ -726,39 +838,104 @@ if list(X.columns) != FEATURE_NAMES:
     )
 
 
-if X.shape[1] != 31:
+if X.shape[1] != 34:
 
     raise ValueError(
-        f"Expected 31 features, got {X.shape[1]}"
+        f"Expected 34 features, got {X.shape[1]}"
     )
 
 
 # ------------------------------------------------------------
-# TRAIN / TEST SPLIT
+# DOMAIN-BASED TRAIN / TEST SPLIT
 # ------------------------------------------------------------
 
 print()
-print("Splitting dataset...")
+print("Splitting dataset by hostname...")
 
-X_train, X_test, y_train, y_test = (
-    train_test_split(
-        X,
-        y,
-        test_size=0.20,
-        random_state=42,
-        stratify=y
+def get_hostname(url):
+
+    try:
+
+        if not isinstance(url, str):
+            return ""
+
+        url = url.strip()
+
+        if not re.match(
+            r"^[a-zA-Z][a-zA-Z0-9+.-]*://",
+            url
+        ):
+            url = "http://" + url
+
+        parsed = urlparse(url)
+
+        return (parsed.hostname or "").lower()
+
+    except Exception:
+
+        return ""
+
+
+groups = pd.Series(
+    [
+        get_hostname(url) or f"invalid_url_{index}"
+        for index, url in enumerate(data["url"])
+    ],
+    index=data.index
+)
+
+
+splitter = GroupShuffleSplit(
+    n_splits=1,
+    test_size=0.20,
+    random_state=42
+)
+
+
+train_indices, test_indices = next(
+    splitter.split(X, y, groups=groups)
+)
+
+
+X_train = X.iloc[train_indices]
+X_test = X.iloc[test_indices]
+
+y_train = y.iloc[train_indices]
+y_test = y.iloc[test_indices]
+
+train_groups = set(groups.iloc[train_indices])
+test_groups = set(groups.iloc[test_indices])
+
+
+print("Training URLs:", len(X_train))
+print("Testing URLs:", len(X_test))
+
+print("Training hostnames:", len(train_groups))
+print("Testing hostnames:", len(test_groups))
+
+print(
+    "Hostname overlap:",
+    len(train_groups.intersection(test_groups))
+)
+
+print("\nTraining label distribution:")
+print(y_train.value_counts())
+
+print("\nTesting label distribution:")
+print(y_test.value_counts())
+
+
+if len(train_groups.intersection(test_groups)) != 0:
+
+    raise ValueError(
+        "Hostname leakage detected between training and testing!"
     )
-)
 
+if y_train.nunique() != 2 or y_test.nunique() != 2:
 
-print(
-    f"Training URLs: {len(X_train)}"
-)
-
-print(
-    f"Testing URLs: {len(X_test)}"
-)
-
+    raise ValueError(
+        "Both datasets must contain legitimate and phishing samples."
+    )
 
 # ------------------------------------------------------------
 # TRAIN RANDOM FOREST
@@ -933,7 +1110,7 @@ print(
 
 print()
 print(
-    "Feature count: 31"
+    "Feature count: 34"
 )
 
 print(
