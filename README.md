@@ -2,105 +2,119 @@
 
 ### Intelligent Phishing Website Detection Using Machine Learning & Cybersecurity
 
-<p align="center">
-  **Detect. Analyze. Stay Protected.**
-</p>
+**Detect. Analyze. Stay Protected.**
 
-PhishHunt is an ML-powered phishing website detection system that combines machine learning and cybersecurity-based URL analysis to identify potentially malicious websites.
+PhishHunt is a phishing website detection system that combines **Machine Learning (ML)** and **rule-based cybersecurity analysis** to identify potentially malicious websites.
 
-With a Chrome browser extension and a Python Flask backend, PhishHunt analyzes website URLs and provides security insights, including phishing predictions, ML confidence, risk scores, and security decisions.
+It consists of a Python Flask backend and a Google Chrome browser extension. The system analyzes website URLs, extracts relevant features, evaluates suspicious patterns, and generates a security assessment.
 
-Built as an academic cybersecurity project, PhishHunt demonstrates how machine learning and rule-based security analysis can work together to help identify suspicious websites.
+The project demonstrates how machine learning and traditional cybersecurity techniques can work together to identify potentially dangerous websites.
 
 ---
 
 ## ✨ Features
 
-- 🤖 **Machine Learning Detection** — Classifies URLs as legitimate or potentially phishing.
-- 🔍 **URL Feature Extraction** — Analyzes URL structure, suspicious keywords, domains, and other characteristics.
-- 🛡️ **Cybersecurity Risk Engine** — Uses rule-based checks to identify suspicious URL patterns.
-- 🌐 **Chrome Extension** — Analyze the website you're currently visiting directly from your browser.
-- 📊 **Risk Scoring** — Assigns a risk score from 0 to 100.
-- 📁 **Scan History** — Stores previous analysis results using SQLite.
-- ⚡ **Local Processing** — Runs through a locally hosted Flask backend.
+- 🤖 **Machine Learning Detection** – Classifies URLs as legitimate or potentially phishing.
+- 🔍 **URL Feature Extraction** – Examines URL structure, hostname characteristics, suspicious keywords, and other indicators.
+- 🛡️ **Cybersecurity Risk Engine** – Applies rule-based checks to identify suspicious URL patterns.
+- 🌐 **Chrome Extension** – Analyze the currently visited website directly from Chrome.
+- 📊 **Risk Scoring** – Generates a risk score between 0 and 100.
+- 📁 **Scan History** – Maintains previous analysis results using SQLite.
+- 📈 **Security Dashboard** – Displays analysis results and scan information.
+- ⚡ **Local Backend** – Processes URL analysis through a locally running Flask application.
 
-## 🖥️ Preview
+---
 
-The PhishHunt extension provides information such as:
+## 🖥️ Project Preview
+
+PhishHunt provides security information such as:
 
 - Website URL
 - Machine learning prediction
 - ML confidence
 - Risk score
 - Final security decision
+- Previous scan history
 
-_Add screenshots of your Chrome extension and analysis results here._
+_Screenshots of the extension and dashboard can be added here._
 
-## 🏗️ Architecture
+---
 
-PhishHunt uses a client-server architecture.
+## 🏗️ System Architecture
+
+PhishHunt follows a client-server architecture.
 
 ```text
-          ┌──────────────────────┐
-          │    Google Chrome    │
-          │                      │
-          │  PhishHunt Extension │
-          └──────────┬───────────┘
-                     │
-                     │ URL Analysis Request
-                     ▼
-          ┌──────────────────────┐
-          │    Flask Backend     │
-          │                      │
-          │   API Processing     │
-          └──────────┬───────────┘
-                     │
-              ┌──────┴──────┐
-              ▼             ▼
-       ┌────────────┐ ┌──────────────┐
-       │     ML     │ │ Cybersecurity│
-       │   Model    │ │  Risk Engine │
-       └──────┬─────┘ └──────┬───────┘
-              │              │
-              └──────┬───────┘
-                     ▼
-          ┌──────────────────────┐
-          │  Security Assessment │
-          │                      │
-          │ Prediction & Risk    │
-          └──────────┬───────────┘
-                     │
-                     ▼
-          ┌──────────────────────┐
-          │   Chrome Extension   │
-          │   Displays Results   │
-          └──────────────────────┘
+       ┌─────────────────────────┐
+       │       Google Chrome     │
+       │                         │
+       │   PhishHunt Extension   │
+       └────────────┬────────────┘
+                    │
+                    │ URL Analysis Request
+                    ▼
+       ┌─────────────────────────┐
+       │      Flask Backend      │
+       │                         │
+       │     API Processing      │
+       └────────────┬────────────┘
+                    │
+             ┌──────┴──────┐
+             ▼             ▼
+      ┌────────────┐ ┌──────────────┐
+      │     ML     │ │ Cybersecurity│
+      │   Model    │ │  Risk Engine │
+      └──────┬─────┘ └──────┬───────┘
+             │              │
+             └──────┬───────┘
+                    ▼
+       ┌─────────────────────────┐
+       │   Security Assessment   │
+       │                         │
+       │ Prediction, Confidence  │
+       │ and Risk Score          │
+       └────────────┬────────────┘
+                    │
+                    ▼
+       ┌─────────────────────────┐
+       │   Chrome Extension      │
+       │   Displays Results      │
+       └─────────────────────────┘
 ```
 
 ### How It Works
 
-1. Open a website in Google Chrome.
-2. PhishHunt obtains the current website URL.
+1. The user opens a website in Google Chrome.
+2. The PhishHunt extension obtains the current website URL.
 3. The extension sends the URL to the local Flask backend.
-4. The backend extracts relevant URL features.
-5. The machine learning model predicts whether the URL is legitimate or phishing.
+4. The backend extracts URL-based features.
+5. The trained ML model generates a prediction.
 6. The cybersecurity risk engine evaluates additional suspicious indicators.
-7. The backend generates a security assessment.
+7. The backend produces a security assessment.
 8. The extension displays the analysis results.
 
-## 🧰 Tech Stack
+---
 
-| Technology            | Purpose                    |
-| --------------------- | -------------------------- |
-| Python 3.13           | Backend and ML development |
-| Flask                 | Backend API                |
-| Scikit-learn          | Machine learning           |
-| Pandas & NumPy        | Data processing            |
-| Joblib                | Model loading              |
-| JavaScript            | Browser extension          |
-| HTML & CSS            | User interface             |
-| Chrome Extension APIs | Browser integration        |
-| SQLite                | Scan history               |
+## 🧰 Technology Stack
+
+| Technology            | Purpose                           |
+| --------------------- | --------------------------------- |
+| Python 3.14           | Backend and ML development        |
+| Flask                 | Backend application and API       |
+| Scikit-learn          | Machine learning                  |
+| Pandas                | Data processing                   |
+| NumPy                 | Numerical operations              |
+| Joblib / Pickle       | Model serialization and loading   |
+| JavaScript            | Chrome extension functionality    |
+| HTML                  | User interface                    |
+| CSS                   | Interface styling                 |
+| Chrome Extension APIs | Browser integration               |
+| SQLite                | Scan history storage              |
+| Git & GitHub          | Version control and collaboration |
+
+**Note:** Python 3.14 is the development environment used for this project. Dependency compatibility may vary; use the Python version supported by the installed packages if you encounter installation issues.
+
+---
 
 ## 📂 Project Structure
 
@@ -118,7 +132,10 @@ PhishHunt/
 │   ├── ml/
 │   │   ├── predict.py
 │   │   ├── train_model.py
-│   │   └── phishhunt_model.pkl
+│   │   ├── phishhunt_model.pkl
+│   │   └── diagnostics/
+│   │       ├── README.md
+│   │       └── evaluation scripts
 │   │
 │   ├── static/
 │   │   ├── script.js
@@ -140,24 +157,29 @@ PhishHunt/
 ├── .gitignore
 ├── .python-version
 ├── requirements.txt
-└── README.md
+├── README.md
+└── PhishHunt Presentation.pdf
 ```
+
+The repository also includes experimental training and prediction scripts under `backend/ml/`. These are development files and are separate from the production prediction pipeline.
+
+---
 
 ## 🚀 Getting Started
 
-Follow these instructions to run PhishHunt locally.
+Follow these steps to install and run PhishHunt locally.
 
 ### Prerequisites
 
-Make sure you have installed:
+Make sure you have:
 
-- Python 3.13
+- Python installed
 - Google Chrome
 - Git
 
 Check your installations:
 
-```bash
+```powershell
 python --version
 git --version
 ```
@@ -165,13 +187,13 @@ git --version
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/PhishHunt.git
+git clone https://github.com/HimanshuPaul/PhishHunt-Phishing-Detection.git
 ```
 
 Move into the project directory:
 
 ```bash
-cd PhishHunt
+cd PhishHunt-Phishing-Detection
 ```
 
 ### 2. Create a Virtual Environment
@@ -180,7 +202,7 @@ cd PhishHunt
 python -m venv .venv
 ```
 
-Activate it.
+Activate the environment.
 
 **Windows PowerShell:**
 
@@ -209,90 +231,126 @@ pip install -r requirements.txt
 
 ### 4. Start the Backend
 
-From the main project directory, execute:
+Run this command from the main project directory:
 
 ```bash
 python -m backend.app
 ```
 
-The backend will initialize the SQLite database and load the trained machine learning model.
-
-The application runs locally at:
+The Flask application starts locally at:
 
 ```text
 http://127.0.0.1:5000
 ```
 
-Keep this terminal running while using the extension.
+Open the address in your browser to access the PhishHunt dashboard.
+
+Keep the backend terminal running while using the Chrome extension.
 
 ### 5. Install the Chrome Extension
 
 1. Open Google Chrome.
-2. Navigate to `chrome://extensions/`.
+2. Visit `chrome://extensions/`.
 3. Enable **Developer mode**.
 4. Click **Load unpacked**.
-5. Select the `extension` folder inside the cloned PhishHunt directory.
-6. The PhishHunt extension will appear in your browser.
+5. Select the `extension` folder from the cloned PhishHunt project.
+6. The PhishHunt extension should now appear in Chrome.
 
 ### 6. Analyze a Website
 
-1. Make sure the Flask backend is running.
+1. Start the Flask backend.
 2. Open a website in Chrome.
 3. Click the PhishHunt extension icon.
 4. Start the website analysis.
-5. Review the prediction, confidence, risk score, and security decision.
+5. Review the prediction, ML confidence, risk score, and security decision.
+
+---
 
 ## 🧠 Detection Methodology
 
 PhishHunt combines two complementary detection approaches.
 
-### Machine Learning Analysis
+### 1. Machine Learning Analysis
 
-The ML module extracts URL-based features and passes them to a trained classification model.
+The ML component extracts URL-based features and passes them to a trained classification model.
 
-Features include:
+The feature extractor analyzes characteristics such as:
 
-- URL and hostname length
+- URL length
+- Hostname length
+- Path length
 - Dots, hyphens, underscores, and digits
 - Suspicious keywords
 - IP address usage
 - Punycode detection
+- Subdomain count
 - Suspicious top-level domains
-- Subdomain characteristics
+- URL entropy
+- Encoded characters
 - Brand-related indicators
-- Encoded characters and URL structure
 
-The model predicts whether a URL belongs to the legitimate or phishing category.
+The model uses these extracted features to classify a URL as legitimate or potentially phishing.
 
-### Rule-Based Cybersecurity Analysis
+### 2. Rule-Based Cybersecurity Analysis
 
-The risk engine independently evaluates suspicious URL characteristics, including:
+The cybersecurity risk engine independently evaluates suspicious URL characteristics.
+
+Its checks include:
 
 - IP-based hostnames
 - Suspicious keywords
 - Excessive subdomains
 - Suspicious top-level domains
 - Punycode and encoded characters
-- Brand impersonation indicators
+- Possible brand impersonation
 - Unusual URL structures
+- Suspicious query parameters
 
-### Risk Levels
+The risk engine calculates a risk score and contributes to the final security decision.
+
+### 3. Combined Security Assessment
+
+The ML prediction and rule-based analysis work together to produce the final assessment.
+
+The system displays the ML prediction, confidence, risk score, and security decision to help users understand the result.
+
+---
+
+## 📊 Risk Classification
+
+The risk engine uses a score between 0 and 100.
 
 | Risk Score | Classification |
 | ---------- | -------------- |
-| 0–19       | 🟢 Low Risk    |
-| 20–59      | 🟡 Suspicious  |
-| 60–100     | 🔴 High Risk   |
+| 0–19       | Low Risk       |
+| 20–59      | Suspicious     |
+| 60–100     | High Risk      |
 
-The final security decision considers both the machine learning output and cybersecurity rules.
+These classifications represent the project's configured risk thresholds. They should not be interpreted as a guarantee that a website is safe or malicious.
+
+---
+
+## 🔌 API
+
+The Flask backend exposes an endpoint for URL analysis.
+
+| Endpoint       | Method | Purpose               |
+| -------------- | ------ | --------------------- |
+| `/api/analyze` | POST   | Analyze a website URL |
+
+The endpoint is intended for communication between the Chrome extension and the Flask backend.
+
+The backend also serves the dashboard and scan-history pages.
+
+---
 
 ## 🗄️ Database
 
 PhishHunt uses SQLite to maintain scan history.
 
-The database is automatically initialized when the backend starts. Each installation maintains its own local database.
+The database is initialized automatically when the backend starts. Each local installation maintains its own database.
 
-Stored information includes:
+Scan history can include:
 
 - Analyzed URL
 - ML prediction and confidence
@@ -301,57 +359,144 @@ Stored information includes:
 - Security indicators
 - Timestamp
 
-You do not need to download or configure a database separately.
+A separate database download is not required.
 
-## ⚠️ Security Notice
+---
 
-- PhishHunt is an educational cybersecurity project.
+## 🧪 Machine Learning Development and Diagnostics
+
+The repository includes scripts for model training, experimentation, and evaluation.
+
+**Production files:**
+
+- `backend/ml/predict.py`
+- `backend/ml/train_model.py`
+- `backend/ml/phishhunt_model.pkl`
+
+**Development and diagnostic files:**
+
+- Dataset duplicate analysis
+- Domain overlap analysis
+- Exact-domain checks
+- Feature comparison
+- Model comparison
+- Domain-based evaluation
+- Known URL testing
+
+Diagnostic scripts are located in:
+
+```text
+backend/ml/diagnostics/
+```
+
+Run diagnostic modules from the project root. For example:
+
+```bash
+python -m backend.ml.diagnostics.check_dataset_duplicates
+```
+
+Some diagnostic scripts require the original training dataset, which is not included in the public repository.
+
+---
+
+## ⚠️ Security and Usage Notice
+
+PhishHunt is an educational cybersecurity project.
+
 - Detection results are predictions, not guarantees.
 - A low-risk result does not guarantee that a website is safe.
-- Do not enter sensitive information on suspicious websites.
+- A suspicious result should be investigated before interacting with the website.
+- Do not enter passwords, banking details, or other sensitive information on suspicious websites.
 - The backend must be running locally for the extension to communicate with it.
-- The trained model must remain available at `backend/ml/phishhunt_model.pkl`.
-- The project analyzes URL characteristics; its results should not replace professional security tools.
+- The production model must remain available at `backend/ml/phishhunt_model.pkl`.
+- The current feature extractor analyzes URL characteristics and does not visit the target webpage to inspect its content.
+- PhishHunt should not replace professional security tools or independent security verification.
 
-## 🛣️ Future Roadmap
+---
 
-Potential improvements include:
+## 🛣️ Future Improvements
+
+Potential areas of development include:
 
 - [ ] Improve detection accuracy using additional datasets.
 - [ ] Expand detection of brand impersonation.
-- [ ] Improve phishing detection for shared hosting platforms.
-- [ ] Enhance the browser extension interface.
+- [ ] Improve detection of phishing websites hosted on shared platforms.
+- [ ] Enhance the Chrome extension interface.
 - [ ] Add more detailed security reports.
-- [ ] Expand automated testing and model evaluation.
+- [ ] Expand automated testing.
+- [ ] Improve model evaluation and monitoring.
+- [ ] Explore additional URL and webpage security indicators.
 - [ ] Improve deployment and configuration options.
+
+---
 
 ## 🤝 Contributing
 
 Contributions, suggestions, and bug reports are welcome.
 
-If you would like to contribute:
+To contribute:
 
 1. Fork the repository.
-2. Create a new feature branch.
+2. Create a feature branch.
+
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+
 3. Make your changes.
 4. Test your changes.
-5. Submit a pull request describing your contribution.
+5. Commit your work.
 
-Please make sure your changes do not overwrite the production model or introduce sensitive information.
+   ```bash
+   git add .
+   git commit -m "Describe your changes"
+   ```
+
+6. Push your branch.
+
+   ```bash
+   git push origin feature/your-feature-name
+   ```
+
+7. Open a Pull Request describing your changes.
+
+Please avoid committing:
+
+- Virtual environments
+- Local databases
+- Private credentials or API keys
+- Large datasets without permission
+- Unverified experimental model binaries
+
+Changes to the production model or risk engine should include appropriate testing and evaluation.
+
+---
 
 ## 👨‍💻 Project Information
 
-**Project:** PhishHunt  
-**Category:** Cybersecurity / Machine Learning  
-**Platform:** Google Chrome Extension + Python Backend  
-**Purpose:** Educational and academic project
+| Field        | Details                                                                             |
+| ------------ | ----------------------------------------------------------------------------------- |
+| Project Name | PhishHunt                                                                           |
+| Category     | Cybersecurity / Machine Learning                                                    |
+| Platform     | Google Chrome Extension + Python Backend                                            |
+| Backend      | Python / Flask                                                                      |
+| ML Component | URL-based classification                                                            |
+| Database     | SQLite                                                                              |
+| Purpose      | Educational and academic project                                                    |
+| Repository   | [PhishHunt on GitHub](https://github.com/HimanshuPaul/PhishHunt-Phishing-Detection) |
+
+---
 
 ## 📄 License
 
-No open-source license has been selected yet. Until a license is added, the repository should not be assumed to grant permission for reuse, modification, or redistribution.
+No open-source license has currently been selected for this project.
+
+Until a license is added, the repository should not be assumed to grant permission to reuse, modify, or redistribute its contents.
 
 ---
 
 <p align="center">
-  **PhishHunt — Detect. Analyze. Stay Protected.** 🛡️
+
+**PhishHunt — Detect. Analyze. Stay Protected.** 🛡️
+
 </p>

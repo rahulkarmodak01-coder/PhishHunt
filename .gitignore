@@ -43,3 +43,8 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Temporary audit and generated files
+project_audit.txt
+*.tmp
+*.bak
