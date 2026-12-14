@@ -36,9 +36,8 @@ TRUSTED_DOMAINS = {
     "www.mozilla.org",
 
     "ibm.com",
-    "www.ibm.com"
+    "www.ibm.com",
 }
-
 
 # ============================================================
 # SUSPICIOUS KEYWORDS

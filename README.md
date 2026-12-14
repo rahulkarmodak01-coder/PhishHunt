@@ -212,7 +212,7 @@ pip install -r requirements.txt
 From the main project directory, execute:
 
 ```bash
-python backend/app.py
+python -m backend.app
 ```
 
 The backend will initialize the SQLite database and load the trained machine learning model.
